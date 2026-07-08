@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Varun Sai Goud Panagatla | Portfolio</title>
+  <meta name="description" content="Architecture portfolio of Varun Sai Goud Panagatla, Part 2 Architectural Assistant & MArch Coventry University student. Focused on circular economy, adaptive reuse, and spatial sequencing.">
+  
+  <!-- Fontshare Fonts (Zodiak and General Sans) -->
+  <link href="https://api.fontshare.com/v2/css?f[]=zodiak@400,500,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Motion One -->
+  <script src="https://cdn.jsdelivr.net/npm/motion@10.18.0/dist/motion.js"></script>
+
+  <style>
+    /* --- CSS RESET & VARIABLE DESIGN SYSTEM --- */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Colors: Brutalist Refined & Warm Concrete */
+      --bg-concrete-light: #F5F3EF;
+      --text-charcoal-light: #1A1917;
+      --bg-charcoal-dark: #1A1917;
+      --text-concrete-dark: #F5F3EF;
+      --steel-accent: #7C8C8A;
+      --amber-accent: #C4781A;
+      --border-alpha-light: rgba(26, 25, 23, 0.08);
+      --border-alpha-dark: rgba(245, 243, 239, 0.1);
+      
+      /* Theme Defaults (Hydrated by theme manager) */
+      --bg-primary: var(--bg-concrete-light);
+      --bg-secondary: #EBE9E4;
+      --text-primary: var(--text-charcoal-light);
+      --text-muted: #575551;
+      --border-color: var(--border-alpha-light);
+      
+      /* Fonts */
+      --font-display: 'Zodiak', serif;
+      --font-body: 'General Sans', sans-serif;
+      --transition-base: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Dark Mode Overrides */
+    [data-theme="dark"] {
+      --bg-primary: var(--bg-charcoal-dark);
+      --bg-secondary: #252422;
+      --text-primary: var(--text-concrete-dark);
+      --text-muted: #A3A19C;
+      --border-color: var(--border-alpha-dark);
+    }
+
+    /* Blueprint Mode Overrides */
+    [data-theme="blueprint"] {
+      --bg-primary: #072240;
+      --bg-secondary: #05182D;
+      --text-primary: #80E5FF;
+      --text-muted: #53B2CC;
+      --border-color: rgba(128, 229, 255, 0.18);
+      --steel-accent: #66C0D9;
+      --amber-accent: #FFB84D;
+      
+      /* Standard colors overridden to Blueprint scale */
+      --bg-concrete-light: #072240;
+      --text-charcoal-light: #80E5FF;
+      --bg-charcoal-dark: #05182D;
+      --text-concrete-dark: #80E5FF;
+    }
+
+    html {
+      scroll-behavior: initial; /* Driven by GSAP scroll coordinates */
+      font-size: 16px;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+    }
+
+    /* Fixed persistent drawing grid backdrop */
+    .bg-grid {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: -1;
+      background-size: 50px 50px;
+      background-image: 
+        linear-gradient(to right, var(--border-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
+      opacity: 0.16;
+      transition: opacity 0.5s ease, background-image 0.5s ease;
+    }
+
+    /* Section numerals background with parallax */
+    .bg-numeral {
+      position: absolute;
+      right: 5%;
+      top: 5%;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(8rem, 15vw, 18rem);
+      line-height: 1;
+      color: var(--text-primary);
+      opacity: 0.03;
+      -webkit-user-select: none;
+      user-select: none;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* --- BLUEPRINT GRID LOADER --- */
+    #blueprint-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-primary);
+      z-index: 9999;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      pointer-events: none;
+    }
+
+    .loader-line-h, .loader-line-v {
+      position: absolute;
+      background-color: var(--border-color);
+      transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1);
+    }
+
+    .loader-line-h {
+      left: 0;
+      width: 100%;
+      height: 1px;
+    }
+
+    .loader-line-v {
+      top: 0;
+      width: 1px;
+      height: 100%;
+    }
+
+    .loader-line-h:nth-child(1) { top: 25%; }
+    .loader-line-h:nth-child(2) { top: 50%; }
+    .loader-line-h:nth-child(3) { top: 75%; }
+    .loader-line-v:nth-child(4) { left: 25%; }
+    .loader-line-v:nth-child(5) { left: 50%; }
+    .loader-line-v:nth-child(6) { left: 75%; }
+
+    /* --- TYPOGRAPHY & LAYOUT UTILITIES --- */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: var(--transition-base);
+    }
+
+    section {
+      position: relative;
+      padding: clamp(5rem, 12vw, 10rem) clamp(1.5rem, 5vw, 6rem);
+      border-bottom: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .section-title-wrap {
+      margin-bottom: clamp(3.5rem, 7vw, 6rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.75rem;
+    }
+
+    .section-title {
+      font-size: clamp(2.25rem, 4.5vw, 4rem);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+
+    .section-tag {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--steel-accent);
+      font-weight: 600;
+    }
+
+    /* Button styles */
+    .btn-brutal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.5rem;
+      border: 1px solid var(--text-primary);
+      background-color: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      transition: var(--transition-base);
+      min-height: 44px;
+    }
+
+    .btn-brutal::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--text-primary);
+      z-index: -1;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-brutal:hover {
+      color: var(--bg-primary);
+    }
+
+    .btn-brutal:hover::before {
+      transform: translateY(0);
+    }
+
+    .btn-brutal svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-brutal:hover svg {
+      transform: translateX(4px);
+    }
+
+    /* Pill tag styles */
+    .pill-tag {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      transition: var(--transition-base);
+    }
+
+    .pill-tag:hover {
+      border-color: var(--amber-accent);
+      color: var(--amber-accent);
+      transform: translateY(-2px);
+    }
+
+    /* Helper utility classes to replace inline styles */
+    #theme-icon-dark, #theme-icon-blueprint, #close-icon {
+      display: none;
+    }
+
+    .about-bio-sub {
+      margin-top: -1rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-tag-accent {
+      color: var(--amber-accent) !important;
+    }
+
+    .contact-location {
+      cursor: default !important;
+      border-bottom: none !important;
+    }
+
+    /* --- FIXED NAVIGATION HEADER --- */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      background-color: rgba(245, 243, 239, 0.85);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem clamp(1.5rem, 5vw, 6rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.5s ease, border-color 0.5s ease;
+    }
+
+    [data-theme="dark"] header {
+      background-color: rgba(26, 25, 23, 0.85);
+    }
+
+    [data-theme="blueprint"] header {
+      background-color: rgba(7, 34, 64, 0.85);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo-dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--amber-accent);
+      border-radius: 50%;
+    }
+
+    nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+    }
+
+    .nav-links {
+      display: flex;
+      position: relative;
+      gap: 1.5rem;
+    }
+
+    .nav-link {
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.5rem 0.75rem;
+      position: relative;
+      color: var(--text-muted);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--text-primary);
+    }
+
+    /* Navigation underline indicator slider */
+    #nav-indicator {
+      position: absolute;
+      bottom: 0;
+      height: 2px;
+      background-color: var(--amber-accent);
+      left: 0;
+      width: 0px;
+      pointer-events: none;
+      transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .theme-toggle-btn, .mobile-menu-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      transition: var(--transition-base);
+      position: relative;
+    }
+
+    .theme-toggle-btn:hover, .mobile-menu-btn:hover {
+      border-color: var(--text-primary);
+      background-color: var(--bg-secondary);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    /* Mobile Nav Menu drawer */
+    #mobile-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-primary);
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem 2rem;
+      transform: translateX(100%);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      border-left: 1px solid var(--border-color);
+    }
+
+    #mobile-drawer.open {
+      transform: translateX(0);
+    }
+
+    #mobile-drawer .mobile-links {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    #mobile-drawer .mobile-link {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      text-transform: uppercase;
+      font-weight: 500;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    #mobile-drawer .mobile-link:hover {
+      color: var(--amber-accent);
+      padding-left: 10px;
+    }
+
+    /* --- HERO SECTION --- */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      overflow: hidden;
+      background-color: #0D0C0A;
+      color: #F5F3EF;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Full-bleed background image */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+      opacity: 0;
+      transform: scale(1.05);
+      transition: opacity 0s;
+      filter: grayscale(35%) contrast(1.05);
+    }
+
+    /* Gradient overlays for text legibility */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(10, 9, 8, 0.92) 0%,
+        rgba(10, 9, 8, 0.7) 45%,
+        rgba(10, 9, 8, 0.25) 100%
+      );
+      z-index: 1;
+    }
+
+    /* Amber accent top edge */
+    .hero-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--amber-accent) 0%, transparent 60%);
+      z-index: 10;
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    /* Vertical ruled line – left editorial column */
+    .hero-ruled-line {
+      position: absolute;
+      left: clamp(1.5rem, 6vw, 5rem);
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255,255,255,0.08);
+      z-index: 2;
+    }
+
+    .hero-ruled-line::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      background: var(--amber-accent);
+      transition: height 0s;
+    }
+
+    /* Hero inner layout */
+    .hero-inner {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px clamp(1.5rem, 6vw, 5rem) 120px;
+      padding-left: calc(clamp(1.5rem, 6vw, 5rem) + 2.5rem);
+      min-height: 100vh;
+    }
+
+    /* Floating metadata row – top right */
+    .hero-meta-strip {
+      position: absolute;
+      top: clamp(5.5rem, 9vw, 7.5rem);
+      right: clamp(1.5rem, 5vw, 4rem);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.75rem;
+      opacity: 0;
+      transform: translateX(20px);
+    }
+
+    .hero-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-radius: 2px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(245, 243, 239, 0.6);
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+
+    .hero-badge-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber-accent);
+      flex-shrink: 0;
+    }
+
+    /* Tagline above name */
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--amber-accent);
+      font-family: var(--font-body);
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      opacity: 0;
+      transform: translateY(12px);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 2.5rem;
+      height: 1px;
+      background: var(--amber-accent);
+    }
+
+    /* Giant display name */
+    #hero .name-container {
+      overflow: hidden;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    #hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5vw, 7rem);
+      line-height: 0.92;
+      text-transform: uppercase;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      word-wrap: break-word;
+      color: #F5F3EF;
+    }
+
+    #hero h1 span.word {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: top;
+    }
+
+    #hero h1 span.letter {
+      display: inline-block;
+      clip-path: inset(100% 0 0 0);
+      transform: translateY(20px);
+    }
+
+    /* Subtitle row */
+    .hero-subtitle-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.75rem, 2vw, 1.5rem);
+      margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    #hero .hero-subtitle {
+      font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+      font-family: var(--font-body);
+      font-weight: 400;
+      color: rgba(245, 243, 239, 0.5);
+      margin-bottom: 0;
+      opacity: 1;
+      transform: none;
+    }
+
+    .hero-subtitle-divider {
+      width: 1px;
+      height: 1.2rem;
+      background: rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .hero-subtitle-loc {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(245, 243, 239, 0.35);
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+
+    /* CTA row */
+    #hero .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    #hero .btn-brutal {
+      border-color: rgba(245, 243, 239, 0.8);
+      color: #F5F3EF;
+    }
+
+    #hero .btn-brutal::before {
+      background-color: #F5F3EF;
+    }
+
+    #hero .btn-brutal:hover {
+      color: #0D0C0A;
+    }
+
+    .hero-cta-secondary {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(245, 243, 239, 0.4);
+      font-family: var(--font-body);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(245, 243, 239, 0.15);
+      padding-bottom: 2px;
+      transition: color 0.25s, border-color 0.25s;
+    }
+
+    .hero-cta-secondary:hover {
+      color: var(--amber-accent);
+      border-color: var(--amber-accent);
+    }
+
+    /* Bottom bar: stats + scroll indicator */
+    .hero-bottom-bar {
+      position: absolute;
+      bottom: clamp(1.5rem, 3vw, 3rem);
+      left: calc(clamp(1.5rem, 6vw, 5rem) + 2.5rem);
+      right: clamp(1.5rem, 6vw, 5rem);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      opacity: 0;
+      z-index: 4;
+    }
+
+    .hero-stat-block {
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .hero-stat-num {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 500;
+      color: #F5F3EF;
+      line-height: 1;
+    }
+
+    .hero-stat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(245, 243, 239, 0.35);
+      font-family: var(--font-body);
+    }
+
+    /* Blueprint mode overrides */
+    [data-theme="blueprint"] #hero {
+      background-color: #04121E;
+      color: #80E5FF;
+    }
+
+    [data-theme="blueprint"] #hero h1 { color: #80E5FF; }
+    [data-theme="blueprint"] .hero-bg::after {
+      background: linear-gradient(105deg, rgba(4,18,30,0.95) 0%, rgba(4,18,30,0.7) 45%, rgba(4,18,30,0.2) 100%);
+    }
+    [data-theme="blueprint"] .hero-accent-bar { background: linear-gradient(90deg, #80E5FF 0%, transparent 60%); }
+    [data-theme="blueprint"] .hero-eyebrow { color: #80E5FF; }
+    [data-theme="blueprint"] .hero-eyebrow::before { background: #80E5FF; }
+    [data-theme="blueprint"] .hero-badge { border-color: rgba(128,229,255,0.15); color: rgba(128,229,255,0.5); }
+    [data-theme="blueprint"] .hero-badge-dot { background: #80E5FF; }
+    [data-theme="blueprint"] #hero .btn-brutal { border-color: #80E5FF; color: #80E5FF; }
+    [data-theme="blueprint"] #hero .btn-brutal::before { background-color: #80E5FF; }
+    [data-theme="blueprint"] #hero .btn-brutal:hover { color: #04121E; }
+    [data-theme="blueprint"] .hero-stat-num { color: #80E5FF; }
+
+    /* Light mode overrides */
+    [data-theme="light"] #hero {
+      background-color: #0D0C0A;
+    }
+
+    /* Loop bouncing scroll indicator */
+    .scroll-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--steel-accent);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      opacity: 0.7;
+    }
+
+    /* On short-height viewports, hide the stats bar and tighten spacing */
+    @media (max-height: 750px) {
+      .hero-bottom-bar {
+        display: none !important;
+      }
+      .hero-inner {
+        padding-top: 100px;
+        padding-bottom: 60px;
+      }
+      .hero-eyebrow {
+        margin-bottom: 0.5rem;
+      }
+      #hero .name-container {
+        margin-bottom: 0.65rem;
+      }
+      .hero-subtitle-row {
+        margin-bottom: clamp(1rem, 2.5vh, 1.75rem);
+      }
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background-color: rgba(255, 255, 255, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    [data-theme="blueprint"] .scroll-line {
+      background-color: var(--border-color);
+    }
+
+    .scroll-dot {
+      position: absolute;
+      top: 0;
+      left: -1px;
+      width: 3px;
+      height: 3px;
+      background-color: var(--amber-accent);
+      border-radius: 50%;
+      animation: scrollBlink 2.2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes scrollBlink {
+      0% { top: 0; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    /* --- ABOUT SECTION --- */
+    #about {
+      display: grid;
+      grid-template-columns: 1.1fr 1.9fr;
+      gap: clamp(3rem, 8vw, 6rem);
+      align-items: start;
+    }
+
+    .about-portrait-wrap {
+      position: relative;
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      background-color: var(--bg-secondary);
+      overflow: hidden;
+    }
+
+    .about-portrait-wrap::before {
+      content: "";
+      display: block;
+      padding-top: 110%;
+    }
+
+    .about-portrait-img {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: calc(100% - 20px);
+      height: calc(100% - 20px);
+      object-fit: cover;
+      filter: grayscale(1) contrast(1.1);
+      transition: filter 0.6s var(--transition-base);
+    }
+
+    .about-portrait-wrap:hover .about-portrait-img {
+      filter: grayscale(0) contrast(1);
+    }
+
+    .about-content h3 {
+      font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-top: 1.25rem;
+      margin-bottom: 2.25rem;
+      color: var(--text-primary);
+      max-width: 20ch;
+    }
+
+    .about-bio {
+      font-size: 1.15rem;
+      max-width: 62ch;
+      margin-bottom: 2.5rem;
+    }
+
+    .about-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 2rem;
+    }
+
+    .about-meta-col h4 {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--steel-accent);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    /* --- BENTO PROJECTS GRID --- */
+    #projects {
+      padding-left: clamp(1.5rem, 5vw, 6rem);
+      padding-right: clamp(1.5rem, 5vw, 6rem);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: minmax(280px, auto);
+      gap: 1.5rem;
+      width: 100%;
+    }
+
+    /* Project Cards specific spans */
+    .project-card {
+      position: relative;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color var(--transition-base), background-color 0.5s ease;
+    }
+
+    .project-card::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--amber-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .project-card:hover::after {
+      transform: scaleX(1);
+    }
+
+    .project-card:hover {
+      border-color: var(--steel-accent);
+    }
+
+    .project-card.card-1 { grid-area: 1 / 1 / 3 / 3; }
+    .project-card.card-2 { grid-area: 1 / 3 / 2 / 4; }
+    .project-card.card-3 { grid-area: 2 / 3 / 3 / 4; }
+    .project-card.card-4 { grid-area: 3 / 1 / 4 / 2; }
+    .project-card.card-5 { grid-area: 3 / 2 / 4 / 4; }
+
+    /* Card Elements */
+    .project-img-container {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-primary);
+    }
+
+    .project-card.card-1 .project-img-container {
+      height: clamp(240px, 35vw, 420px);
+    }
+
+    .project-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(0.8) contrast(1.05);
+      transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1), filter 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .project-card:hover .project-img {
+      transform: scale(1.06);
+      filter: grayscale(0) contrast(1);
+    }
+
+    .project-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .project-card-type {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--steel-accent);
+      font-weight: 600;
+    }
+
+    .project-title {
+      font-size: clamp(1.4rem, 2.2vw, 2rem);
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .project-desc {
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .project-card.card-1 .project-desc,
+    .project-card.card-5 .project-desc {
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+    }
+
+    .project-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: auto;
+    }
+
+    .project-mini-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 0.25rem 0.5rem;
+      background-color: var(--bg-primary);
+    }
+
+    /* --- FULL-SCREEN CASE STUDY DRAWERS --- */
+    .project-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-primary);
+      z-index: 1000;
+      transform: translateX(100%);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .project-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-close-btn {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      background-color: rgba(20, 19, 17, 0.55);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 243, 239, 0.25);
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #F5F3EF;
+      z-index: 1010;
+      transition: var(--transition-base);
+    }
+
+    .drawer-close-btn:hover {
+      background-color: var(--amber-accent);
+      border-color: var(--amber-accent);
+      color: #0D0C0A;
+      transform: rotate(90deg);
+    }
+
+    /* Case study hero */
+    .cs-hero {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 64vh, 660px);
+      overflow: hidden;
+      background-color: #0D0C0A;
+    }
+
+    .cs-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(0.28) contrast(1.05);
+    }
+
+    .cs-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,9,8,0.92) 0%, rgba(10,9,8,0.35) 45%, rgba(10,9,8,0.15) 100%);
+    }
+
+    .cs-hero-inner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      padding: clamp(2rem, 5vw, 4.5rem);
+      max-width: 1200px;
+    }
+
+    .cs-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--amber-accent);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .cs-kicker::before {
+      content: "";
+      width: 2.25rem;
+      height: 1px;
+      background: var(--amber-accent);
+    }
+
+    .cs-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 4.25rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      font-weight: 500;
+      color: #F5F3EF;
+      max-width: 20ch;
+    }
+
+    /* Meta / title-block bar */
+    .cs-meta-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+    }
+
+    .cs-meta-item {
+      padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 2rem);
+      border-right: 1px solid var(--border-color);
+    }
+
+    .cs-meta-item:last-child { border-right: none; }
+
+    .cs-meta-label {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--steel-accent);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .cs-meta-val {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    /* Body reading column */
+    .cs-body {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: clamp(3rem, 6vw, 6rem) clamp(1.5rem, 5vw, 3rem) clamp(4rem, 8vw, 7rem);
+    }
+
+    .cs-lead {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.6vw, 2rem);
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      max-width: 24ch;
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .cs-section { margin-top: clamp(2.75rem, 5vw, 4.5rem); }
+
+    .cs-section-label {
+      display: flex;
+      align-items: baseline;
+      gap: 0.9rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--steel-accent);
+      font-weight: 600;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .cs-section h4 {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 2.4vw, 1.95rem);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      max-width: 32ch;
+    }
+
+    .cs-section p {
+      font-size: 1.05rem;
+      max-width: 66ch;
+      margin-bottom: 1.25rem;
+    }
+
+    .cs-section p:last-child { margin-bottom: 0; }
+
+    .cs-list {
+      list-style: none;
+      max-width: 66ch;
+      margin-top: 0.5rem;
+    }
+
+    .cs-list li {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .cs-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.65em;
+      width: 8px;
+      height: 1px;
+      background: var(--amber-accent);
+    }
+
+    .cs-list strong { color: var(--text-primary); font-weight: 600; }
+
+    /* Figures */
+    .cs-figure {
+      margin: clamp(2.5rem, 5vw, 4rem) 0;
+    }
+
+    .cs-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid var(--border-color);
+      filter: grayscale(0.15);
+      transition: filter var(--transition-base);
+    }
+
+    .cs-figure:hover img { filter: grayscale(0); }
+
+    .cs-figure figcaption {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .cs-figure figcaption::before {
+      content: "Fig. ";
+      color: var(--steel-accent);
+    }
+
+    /* Pull quote */
+    .cs-pullquote {
+      border-left: 2px solid var(--amber-accent);
+      padding-left: clamp(1.25rem, 3vw, 2rem);
+      margin: clamp(2.5rem, 5vw, 4rem) 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      max-width: 30ch;
+    }
+
+    /* Next-project footer inside drawer */
+    .cs-foot {
+      border-top: 1px solid var(--border-color);
+      margin-top: clamp(2.5rem, 5vw, 4rem);
+      padding-top: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .cs-foot .btn-brutal { min-height: 44px; }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(10, 9, 8, 0);
+      z-index: 999;
+      pointer-events: none;
+      transition: background-color 0.4s ease;
+    }
+
+    .modal-backdrop.active {
+      background-color: rgba(10, 9, 8, 0.5);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 768px) {
+      .cs-meta-bar { grid-template-columns: 1fr 1fr; }
+      .cs-meta-item:nth-child(2n) { border-right: none; }
+      .cs-meta-item:nth-child(-n+2) { border-bottom: 1px solid var(--border-color); }
+    }
+
+    /* --- EXPERIENCE LEDGER (EDITORIAL CV INDEX) --- */
+    .exp-ledger {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .exp-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: clamp(1.5rem, 5vw, 4.5rem);
+      padding: clamp(2rem, 3.5vw, 3.25rem) 0;
+      border-bottom: 1px solid var(--border-color);
+      transition: padding-left 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .exp-row::before {
+      content: "";
+      position: absolute;
+      left: -1.5rem;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: var(--amber-accent);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (hover: hover) {
+      .exp-row:hover {
+        padding-left: 1.25rem;
+      }
+      .exp-row:hover::before {
+        transform: scaleY(1);
+      }
+      .exp-row:hover .exp-role {
+        color: var(--amber-accent);
+      }
+    }
+
+    .exp-year {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      padding-top: 0.35rem;
+    }
+
+    .exp-kind {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--steel-accent);
+      font-weight: 600;
+    }
+
+    .exp-body {
+      max-width: 60ch;
+    }
+
+    .exp-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .exp-role {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      transition: color 0.35s ease;
+    }
+
+    .exp-loc {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--steel-accent);
+      white-space: nowrap;
+    }
+
+    .exp-org {
+      font-family: var(--font-body);
+      font-size: 1.02rem;
+      color: var(--text-primary);
+      font-weight: 500;
+      margin-bottom: 0.85rem;
+    }
+
+    .exp-row p {
+      font-size: 0.98rem;
+    }
+
+    @media (max-width: 768px) {
+      .exp-row {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .exp-kind {
+        display: inline-block;
+        margin-top: 0;
+        margin-left: 1rem;
+      }
+    }
+
+    /* --- SKILLS: COMPETENCY MATRIX --- */
+    .skills-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: clamp(2.5rem, 6vw, 5rem);
+      align-items: start;
+    }
+
+    .skills-software {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .skill-group-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--steel-accent);
+      font-weight: 600;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .skill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.7rem 0;
+    }
+
+    .skill-item + .skill-item {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .skill-label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .skill-meter {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .skill-seg {
+      width: 14px;
+      height: 6px;
+      background-color: var(--text-primary);
+      opacity: 0.18;
+    }
+
+    /* Static fallback when motion is reduced / no JS trigger */
+    .skill-meter[data-level="5"] .skill-seg:nth-child(-n+5),
+    .skill-meter[data-level="4"] .skill-seg:nth-child(-n+4),
+    .skill-meter[data-level="3"] .skill-seg:nth-child(-n+3),
+    .skill-meter[data-level="2"] .skill-seg:nth-child(-n+2),
+    .skill-meter[data-level="1"] .skill-seg:nth-child(-n+1) {
+      opacity: 1;
+    }
+
+    /* Methods / competencies rail */
+    .skills-methods h4 {
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--steel-accent);
+      font-weight: 600;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .skills-methods .meta-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .skills-methods p {
+      margin-top: 1.75rem;
+      font-size: 0.95rem;
+      max-width: 34ch;
+    }
+
+    @media (max-width: 900px) {
+      .skills-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .skills-software { grid-template-columns: 1fr; }
+    }
+
+    /* --- CONTACT SECTION --- */
+    #contact {
+      background-color: var(--bg-charcoal-dark);
+      color: var(--bg-concrete-light);
+      padding-bottom: 4rem;
+    }
+
+    [data-theme="dark"] #contact {
+      background-color: #0E0E0D;
+    }
+
+    [data-theme="blueprint"] #contact {
+      background-color: #05182D;
+      color: #80E5FF;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.8fr;
+      gap: clamp(3rem, 8vw, 6rem);
+      margin-bottom: 5rem;
+    }
+
+    .contact-details h3 {
+      font-size: clamp(2.1rem, 4vw, 3.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 2rem;
+      max-width: 16ch;
+    }
+
+    .contact-details p {
+      color: var(--steel-accent);
+      margin-bottom: 2rem;
+    }
+
+    .contact-link-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .contact-link-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: clamp(1.2rem, 2.5vw, 2.2rem);
+      font-family: var(--font-display);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 0.75rem;
+      width: 100%;
+    }
+
+    [data-theme="blueprint"] .contact-link-item {
+      border-color: var(--border-color);
+    }
+
+    .contact-link-item:hover {
+      color: var(--amber-accent);
+      border-color: var(--amber-accent);
+      padding-left: 10px;
+    }
+
+    .contact-link-item svg {
+      width: clamp(20px, 3vw, 32px);
+      height: clamp(20px, 3vw, 32px);
+      stroke-width: 1.5;
+    }
+
+    /* Proximity tooltip reveals */
+    .contact-tooltip {
+      position: absolute;
+      top: -30px;
+      right: 0;
+      background-color: var(--amber-accent);
+      color: var(--bg-charcoal-dark);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      letter-spacing: 0.05em;
+      pointer-events: none;
+      clip-path: inset(100% 0 0 0);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), clip-path 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(10px);
+    }
+
+    .contact-link-item:hover .contact-tooltip {
+      clip-path: inset(0% 0 0 0);
+      transform: translateY(0px);
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--steel-accent);
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      width: 100%;
+    }
+
+    [data-theme="blueprint"] footer {
+      border-color: var(--border-color);
+    }
+
+    footer a:hover {
+      color: var(--bg-concrete-light);
+    }
+
+    /* --- RESPONSIVENESS AND TABLET BREAKPOINTS --- */
+    @media (max-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: minmax(280px, auto);
+      }
+      .project-card.card-1 {
+        grid-area: auto / auto / auto / auto;
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+      .project-card.card-2, .project-card.card-3, .project-card.card-4 {
+        grid-area: auto / auto / auto / auto;
+      }
+      .project-card.card-5 {
+        grid-area: auto / auto / auto / auto;
+        grid-column: span 2;
+      }
+      #about {
+        grid-template-columns: 1fr;
+      }
+      .about-portrait-wrap {
+        max-width: 480px;
+        margin: 0 auto;
+      }
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 4rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem 1.5rem;
+      }
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: flex;
+        z-index: 101;
+      }
+      section {
+        padding: 4rem 1.5rem;
+      }
+      .bento-grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: auto;
+      }
+      .project-card.card-1, .project-card.card-5 {
+        grid-column: span 1;
+        grid-row: span 1;
+      }
+      .project-img-container {
+        height: 200px !important;
+      }
+      .about-meta-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Persistent Blueprint/Drafting Grid Overlay -->
+  <div class="bg-grid"></div>
+
+  <!-- Page Loader (Blueprint Collapse) -->
+  <div id="blueprint-loader">
+    <div class="loader-line-h"></div>
+    <div class="loader-line-h"></div>
+    <div class="loader-line-h"></div>
+    <div class="loader-line-v"></div>
+    <div class="loader-line-v"></div>
+    <div class="loader-line-v"></div>
+  </div>
+
+  <!-- HEADER & NAVIGATION -->
+  <header>
+    <a href="#hero" class="logo">
+      VARUN SAI GOUD PANAGATLA
+      <div class="logo-dot"></div>
+    </a>
+    <nav>
+      <div class="nav-links">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#contact" class="nav-link">Contact</a>
+        <div id="nav-indicator"></div>
+      </div>
+      <div class="nav-controls">
+        <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle theme">
+          <i data-lucide="sun" id="theme-icon-light"></i>
+          <i data-lucide="moon" id="theme-icon-dark"></i>
+          <i data-lucide="ruler" id="theme-icon-blueprint"></i>
+        </button>
+        <button class="mobile-menu-btn" id="mobile-toggle" aria-label="Toggle mobile menu">
+          <i data-lucide="menu" id="menu-icon"></i>
+          <i data-lucide="x" id="close-icon"></i>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-drawer">
+    <div class="mobile-links">
+      <a href="#about" class="mobile-link">About</a>
+      <a href="#projects" class="mobile-link">Projects</a>
+      <a href="#experience" class="mobile-link">Experience</a>
+      <a href="#skills" class="mobile-link">Skills</a>
+      <a href="#contact" class="mobile-link">Contact</a>
+    </div>
+  </div>
+
+  <main>
+    
+    <!-- 1. HERO SECTION -->
+    <section id="hero">
+
+      <!-- Full-bleed background image -->
+      <div class="hero-bg">
+        <img src="assets/urban_groundworks_1.webp" alt="Urban Groundworks project render" class="hero-bg-img" id="hero-bg-img" loading="eager">
+      </div>
+
+      <!-- Amber top accent rule -->
+      <div class="hero-accent-bar" id="hero-accent-bar"></div>
+
+      <!-- Left vertical ruled line -->
+      <div class="hero-ruled-line" id="hero-ruled-line"></div>
+
+      <!-- Floating metadata badges – top right -->
+      <div class="hero-meta-strip" id="hero-meta">
+        <div class="hero-badge"><span class="hero-badge-dot"></span>MArch Coventry University</div>
+        <div class="hero-badge"><span class="hero-badge-dot"></span>Part 2 Arch. Assistant</div>
+        <div class="hero-badge"><span class="hero-badge-dot"></span>Coventry, UK &nbsp;·&nbsp; 2024–2026</div>
+      </div>
+
+      <!-- Main content block -->
+      <div class="hero-inner">
+
+        <!-- Eyebrow label -->
+        <div class="hero-eyebrow" id="hero-eyebrow">Architecture &amp; Design Portfolio</div>
+
+        <!-- Giant display name -->
+        <div class="name-container">
+          <h1 id="hero-name">VARUN SAI GOUD PANAGATLA</h1>
+        </div>
+
+        <!-- Subtitle row -->
+        <div class="hero-subtitle-row" id="hero-sub">
+          <p class="hero-subtitle">Circular Economy &nbsp;·&nbsp; Adaptive Reuse &nbsp;·&nbsp; Spatial Sequencing</p>
+          <div class="hero-subtitle-divider"></div>
+          <span class="hero-subtitle-loc">BArch + MArch</span>
+        </div>
+
+        <!-- CTA buttons -->
+        <div class="hero-controls" id="hero-ctrl">
+          <a href="#projects" class="btn-brutal">
+            View Projects
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor" stroke-width="1.5">
+              <path d="M1 8H15M15 8L9 2M15 8L9 14" stroke-linecap="square"/>
+            </svg>
+          </a>
+          <a href="#about" class="hero-cta-secondary">About Me</a>
+        </div>
+
+      </div>
+
+      <!-- Bottom bar: stats + scroll indicator -->
+      <div class="hero-bottom-bar" id="hero-bottom">
+        <div class="hero-stat-block">
+          <div class="hero-stat">
+            <span class="hero-stat-num" id="stat-projects">5</span>
+            <span class="hero-stat-label">Selected Works</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">2</span>
+            <span class="hero-stat-label">Countries</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num">5+</span>
+            <span class="hero-stat-label">Years Practice</span>
+          </div>
+        </div>
+        <div class="scroll-indicator">
+          Scroll
+          <div class="scroll-line">
+            <div class="scroll-dot"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 2. ABOUT SECTION -->
+    <section id="about">
+      <div class="bg-numeral">01</div>
+      <div class="about-portrait-wrap reveal-item">
+        <img src="assets/about_portrait.webp" alt="Varun Sai Goud Panagatla Portrait" class="about-portrait-img" loading="lazy" width="714" height="771">
+      </div>
+      <div class="about-content reveal-item">
+        <div class="section-tag">About / Position</div>
+        <h3>I design for the second life of buildings and materials.</h3>
+        <p class="about-bio">
+          My work begins where most projects end &mdash; with what a building leaves behind. I&rsquo;m an architectural designer working at the intersection of <em>adaptive reuse</em>, <em>circular material systems</em>, and <em>design for disassembly</em>, asking how the waste of one structure can become the foundation of the next.
+        </p>
+        <p class="about-bio about-bio-sub">
+          Trained across India and the UK, I move between the drawing board and the workshop &mdash; from urban-scale reuse strategies down to the joint that lets a component be taken apart and used again. I care about making these processes visible: architecture that is honest about how it is built, and about how it will one day come apart.
+        </p>
+        <div class="about-meta-grid">
+          <div class="about-meta-col">
+            <h4>Areas of Focus</h4>
+            <div class="meta-tags-wrap">
+              <span class="pill-tag">Adaptive Reuse</span>
+              <span class="pill-tag">Circular Economy</span>
+              <span class="pill-tag">Design for Disassembly</span>
+              <span class="pill-tag">Technical Detailing</span>
+            </div>
+          </div>
+          <div class="about-meta-col">
+            <h4>Languages</h4>
+            <div class="meta-tags-wrap">
+              <span class="pill-tag">English</span>
+              <span class="pill-tag">Hindi</span>
+              <span class="pill-tag">Telugu</span>
+              <span class="pill-tag">Kannada</span>
+              <span class="pill-tag">Tamil</span>
+              <span class="pill-tag">Spanish</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROJECTS SECTION -->
+    <section id="projects">
+      <div class="bg-numeral">02</div>
+      <div class="section-title-wrap reveal-item">
+        <h2 class="section-title">Selected Works</h2>
+        <span class="section-tag">Projects / 2024 - 2026</span>
+      </div>
+
+      <div class="bento-grid">
+        
+        <!-- CARD 1: URBAN GROUNDWORKS -->
+        <div class="project-card card-1 reveal-item" onclick="openDrawer('urban-groundworks')">
+          <div class="project-img-container">
+            <img src="assets/urban_groundworks_1.webp" alt="Urban Groundworks Project Visual" class="project-img" loading="lazy" width="2042" height="1440">
+          </div>
+          <div>
+            <div class="project-card-header">
+              <span class="project-card-type">MArch Thesis &middot; Coventry UK</span>
+            </div>
+            <h3 class="project-title">Urban Groundworks</h3>
+            <p class="project-desc">
+              A mixed-use community hub and housing proposal addressing construction and demolition waste in Coventry. Creates a circular material ecosystem by reclaiming, processing, and fabricating construction waste into modular structures. Designed with structural joints optimized for adaptability and disassembly.
+            </p>
+          </div>
+          <div class="project-card-tags">
+            <span class="project-mini-tag">Community</span>
+            <span class="project-mini-tag">Housing</span>
+            <span class="project-mini-tag">Circular Economy</span>
+          </div>
+        </div>
+
+        <!-- CARD 2: ELEPHANT BUILDING -->
+        <div class="project-card card-2 reveal-item" onclick="openDrawer('elephant-building')">
+          <div class="project-img-container">
+            <img src="assets/elephant_building_1.webp" alt="Elephant Building Arts Centre render" class="project-img" loading="lazy" width="1492" height="1054">
+          </div>
+          <div>
+            <div class="project-card-header">
+              <span class="project-card-type">MArch Retrofit &middot; Coventry UK</span>
+            </div>
+            <h3 class="project-title">Elephant Arts Centre</h3>
+            <p class="project-desc">
+              Adaptive reuse proposal reactivating Coventry's abandoned Elephant Building into a cultural community arts venue. Features theatres, workshops, and galleries within a climate-responsive structure designed for public interaction.
+            </p>
+          </div>
+          <div class="project-card-tags">
+            <span class="project-mini-tag">Retrofit</span>
+            <span class="project-mini-tag">Cultural Heritage</span>
+            <span class="project-mini-tag">Arts</span>
+          </div>
+        </div>
+
+        <!-- CARD 3: SHIVAJINAGAR BUS TERMINAL -->
+        <div class="project-card card-3 reveal-item" onclick="openDrawer('shivajinagar')">
+          <div class="project-img-container">
+            <img src="assets/shivajinagar_1.webp" alt="Shivajinagar Bus Terminal Render" class="project-img" loading="lazy" width="2258" height="986">
+          </div>
+          <div>
+            <div class="project-card-header">
+              <span class="project-card-type">BArch Project &middot; Bengaluru India</span>
+            </div>
+            <h3 class="project-title">Shivajinagar Transit Hub</h3>
+            <p class="project-desc">
+              Redesign of Bangalore's historic transit terminal to support growing populations. Splits private and public domains using non-intersecting vehicular routes and pedestrian skywalks.
+            </p>
+          </div>
+          <div class="project-card-tags">
+            <span class="project-mini-tag">Transportation</span>
+            <span class="project-mini-tag">Urban Design</span>
+            <span class="project-mini-tag">India</span>
+          </div>
+        </div>
+
+        <!-- CARD 4: SOLE STUDIO -->
+        <div class="project-card card-4 reveal-item" onclick="openDrawer('sole-studio')">
+          <div class="project-img-container">
+            <img src="assets/sole_studio_1.webp" alt="Sole Studio Retail Interior" class="project-img" loading="lazy" width="1433" height="969">
+          </div>
+          <div>
+            <div class="project-card-header">
+              <span class="project-card-type">Interior Project &middot; Hyderabad</span>
+            </div>
+            <h3 class="project-title">Sole Studio</h3>
+            <p class="project-desc">
+              Contemporary shoe and merchandise retail space. Implements sculptural concrete display forms, material contrast, and curated lighting for fluid spatial sequencing.
+            </p>
+          </div>
+          <div class="project-card-tags">
+            <span class="project-mini-tag">Interior</span>
+            <span class="project-mini-tag">Retail</span>
+            <span class="project-mini-tag">Experience</span>
+          </div>
+        </div>
+
+        <!-- CARD 5: PROFESSIONAL FREELANCE -->
+        <div class="project-card card-5 reveal-item" onclick="openDrawer('professional-experience')">
+          <div class="project-img-container">
+            <img src="assets/professional_1.webp" alt="Professional drawings at Samar Ramachandra Associates" class="project-img" loading="lazy" width="984" height="809">
+          </div>
+          <div>
+            <div class="project-card-header">
+              <span class="project-card-type">Freelance Assistant &middot; 2023–2024</span>
+            </div>
+            <h3 class="project-title">SRA Associates Work</h3>
+            <p class="project-desc">
+              Architectural modeling, detailing, and coordination for premium residential and mixed-use projects. Works include Farmhouse Kurnool master plans, Bhutada Residence fabricated duplex windows, and Rathi Residence blue-tiling layouts.
+            </p>
+          </div>
+          <div class="project-card-tags">
+            <span class="project-mini-tag">Professional</span>
+            <span class="project-mini-tag">Residential</span>
+            <span class="project-mini-tag">AutoCAD</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. EXPERIENCE TIMELINE SECTION (ACTIVE AXIS) -->
+    <section id="experience">
+      <div class="bg-numeral">03</div>
+      <div class="section-title-wrap reveal-item">
+        <h2 class="section-title">Practice &amp; Education</h2>
+        <span class="section-tag">Selected Record / 2019 – Present</span>
+      </div>
+
+      <div class="exp-ledger">
+
+        <div class="exp-row reveal-item">
+          <div class="exp-year">2024 &ndash; Present<span class="exp-kind">Practice</span></div>
+          <div class="exp-body">
+            <div class="exp-head">
+              <h3 class="exp-role">Freelance Architectural Assistant</h3>
+              <span class="exp-loc">Remote / UK &amp; India</span>
+            </div>
+            <div class="exp-org">Residential &amp; Interior Detail Coordination</div>
+            <p>Producing working drawings, construction detailing, and 3D visualisation packages for custom residential and interior clients &mdash; translating brief to buildable documentation.</p>
+          </div>
+        </div>
+
+        <div class="exp-row reveal-item">
+          <div class="exp-year">2024 &ndash; 2026<span class="exp-kind">Education</span></div>
+          <div class="exp-body">
+            <div class="exp-head">
+              <h3 class="exp-role">Master of Architecture, MArch</h3>
+              <span class="exp-loc">Coventry, UK</span>
+            </div>
+            <div class="exp-org">Coventry University</div>
+            <p>Thesis work on circular material systems, adaptive retrofit, and design for disassembly &mdash; testing how construction waste and abandoned structures can be reactivated at building and urban scale.</p>
+          </div>
+        </div>
+
+        <div class="exp-row reveal-item">
+          <div class="exp-year">2024 &ndash; Present<span class="exp-kind">Concurrent</span></div>
+          <div class="exp-body">
+            <div class="exp-head">
+              <h3 class="exp-role">Store Colleague</h3>
+              <span class="exp-loc">Coventry, UK</span>
+            </div>
+            <div class="exp-org">Tesco</div>
+            <p>Balancing full-time study with paid work &mdash; customer service, stock operations, and cross-team coordination in a high-throughput retail environment.</p>
+          </div>
+        </div>
+
+        <div class="exp-row reveal-item">
+          <div class="exp-year">2023 &ndash; 2024<span class="exp-kind">Practice</span></div>
+          <div class="exp-body">
+            <div class="exp-head">
+              <h3 class="exp-role">Architectural Intern</h3>
+              <span class="exp-loc">Hyderabad, India</span>
+            </div>
+            <div class="exp-org">Samar Ramachandra Associates</div>
+            <p>Worked alongside principal consultants on design development, technical detailing, material schedules, and client reviews across farmhouse, luxury residential, and mixed-use projects.</p>
+          </div>
+        </div>
+
+        <div class="exp-row reveal-item">
+          <div class="exp-year">2019 &ndash; 2024<span class="exp-kind">Education</span></div>
+          <div class="exp-body">
+            <div class="exp-head">
+              <h3 class="exp-role">Bachelor of Architecture, BArch</h3>
+              <span class="exp-loc">Bengaluru, India</span>
+            </div>
+            <div class="exp-org">BMS School of Architecture</div>
+            <p>Five-year professional degree spanning regional architecture, structural systems, sustainable infrastructure planning, and large-scale transit design.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. SOFTWARE SKILLS SECTION -->
+    <section id="skills">
+      <div class="bg-numeral">04</div>
+      <div class="section-title-wrap reveal-item">
+        <h2 class="section-title">Tools &amp; Methods</h2>
+        <span class="section-tag">Software · Fluency · Approach</span>
+      </div>
+
+      <div class="skills-layout">
+
+        <!-- SOFTWARE MATRIX -->
+        <div class="skills-software reveal-item">
+
+          <div class="skill-column">
+            <div class="skill-group-label">Visualisation &amp; Rendering</div>
+
+            <div class="skill-item">
+              <span class="skill-label">Lumion</span>
+              <div class="skill-meter" data-level="5"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-label">D5 Render</span>
+              <div class="skill-meter" data-level="4"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-label">Enscape</span>
+              <div class="skill-meter" data-level="4"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-label">V-Ray</span>
+              <div class="skill-meter" data-level="3"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+          </div>
+
+          <div class="skill-column">
+            <div class="skill-group-label">Drawing &amp; Modelling</div>
+
+            <div class="skill-item">
+              <span class="skill-label">AutoCAD</span>
+              <div class="skill-meter" data-level="5"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-label">Adobe Creative Cloud</span>
+              <div class="skill-meter" data-level="4"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-label">Rhinoceros 3D</span>
+              <div class="skill-meter" data-level="3"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-label">Revit</span>
+              <div class="skill-meter" data-level="2"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+            <div class="skill-item">
+              <span class="skill-label">SketchUp</span>
+              <div class="skill-meter" data-level="2"><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span><span class="skill-seg"></span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- METHODS / COMPETENCIES RAIL -->
+        <div class="skills-methods reveal-item">
+          <h4>Design Methods</h4>
+          <div class="meta-tags-wrap">
+            <span class="pill-tag">Adaptive Reuse</span>
+            <span class="pill-tag">Circular Material Systems</span>
+            <span class="pill-tag">Design for Disassembly</span>
+            <span class="pill-tag">Technical Detailing</span>
+            <span class="pill-tag">Construction Documentation</span>
+            <span class="pill-tag">Environmental Analysis</span>
+            <span class="pill-tag">Spatial Sequencing</span>
+            <span class="pill-tag">Physical Modelmaking</span>
+          </div>
+          <p>Meters indicate working fluency &mdash; from developing (two segments) to primary tools used daily in practice (five).</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 6. CONTACT SECTION -->
+    <section id="contact">
+      <div class="contact-grid">
+        <div class="contact-details reveal-item">
+          <div class="section-tag section-tag-accent">Get In Touch</div>
+          <h3>Let's Collaborate On Spatial Ideas</h3>
+          <p>
+            Whether you want to discuss adaptive reuse systems, structural joints for disassembly, or have inquiries regarding professional employment in the UK or abroad, feel free to reach out.
+          </p>
+          <p>
+            Currently based in Coventry, UK. Available for freelance coordinates and full-time Part 2 opportunities.
+          </p>
+        </div>
+        <div class="contact-link-wrap reveal-item">
+          <a href="mailto:varunsai.panagatla@gmail.com" class="contact-link-item">
+            <i data-lucide="mail"></i>
+            varunsai.panagatla@gmail.com
+            <span class="contact-tooltip">Open Email Client</span>
+          </a>
+          <a href="tel:+447873721333" class="contact-link-item">
+            <i data-lucide="phone"></i>
+            +44 7873 721333
+            <span class="contact-tooltip">Call UK Number</span>
+          </a>
+          <a href="tel:+917396738006" class="contact-link-item">
+            <i data-lucide="phone-call"></i>
+            +91 73967 38006
+            <span class="contact-tooltip">Call India Number</span>
+          </a>
+          <div class="contact-link-item contact-location">
+            <i data-lucide="map-pin"></i>
+            Coventry, United Kingdom
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div>
+          &copy; 2026 Varun Sai Goud Panagatla. All rights reserved.
+        </div>
+        <div>
+          Designed by Varun Sai Goud Panagatla
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- BACKGROUND BACKDROP FOR DRAWER -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="closeDrawer()"></div>
+
+  <!-- FULL-SCREEN CASE STUDY DRAWERS -->
+
+  <!-- DRAWER: URBAN GROUNDWORKS -->
+  <div class="project-drawer" id="drawer-urban-groundworks">
+    <button class="drawer-close-btn" onclick="closeDrawer()" aria-label="Close details">
+      <i data-lucide="x"></i>
+    </button>
+
+    <div class="cs-hero">
+      <img src="assets/urban_groundworks_1.webp" alt="Urban Groundworks render" loading="lazy">
+      <div class="cs-hero-inner">
+        <div class="cs-kicker">MArch Thesis · Coventry</div>
+        <h2 class="cs-title">Urban Groundworks</h2>
+      </div>
+    </div>
+
+    <div class="cs-meta-bar">
+      <div class="cs-meta-item"><span class="cs-meta-label">Type</span><span class="cs-meta-val">MArch Thesis</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Location</span><span class="cs-meta-val">Coventry, UK</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Year</span><span class="cs-meta-val">2025 – 2026</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Programme</span><span class="cs-meta-val">Material reuse hub &amp; housing</span></div>
+    </div>
+
+    <div class="cs-body">
+      <p class="cs-lead">What if a city&rsquo;s demolition waste became the raw material for its next generation of buildings?</p>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>01</span> The Problem</div>
+        <h4>Coventry demolishes faster than it reuses.</h4>
+        <p>Construction and demolition waste is one of the UK&rsquo;s largest waste streams, yet the material that leaves a demolition site is rarely seen as a resource. In a city rebuilt repeatedly across the last century, this represents an enormous, invisible loss &mdash; embodied carbon and usable material discarded by default.</p>
+        <p>Urban Groundworks begins from that gap: a mixed-use community hub and housing proposal that treats waste not as an endpoint but as the beginning of a supply chain.</p>
+      </div>
+
+      <figure class="cs-figure">
+        <img src="assets/urban_groundworks_2.webp" alt="Urban Groundworks section and material layout" loading="lazy">
+        <figcaption>Sectional strategy — reclaimed timber and masonry moving through processing, fabrication and construction</figcaption>
+      </figure>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>02</span> Concept</div>
+        <h4>A circular material ecosystem, made visible.</h4>
+        <p>The building operates as a closed loop: reclaimed materials are collected, sorted, processed, and re-fabricated into modular components on site. Rather than hiding these processes, the architecture puts them on display &mdash; workshops and material-recovery spaces activate the public lower levels, so the act of making is part of the civic experience.</p>
+      </div>
+
+      <blockquote class="cs-pullquote">Architecture that is honest about how it is built &mdash; and about how it will one day come apart.</blockquote>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>03</span> Material &amp; Structure</div>
+        <h4>Designed to be taken apart.</h4>
+        <p>Every principal connection is conceived for disassembly. Beam-to-post joints are bolted rather than welded or cast, components are dimensionally coordinated, and assemblies are layered so that the shortest-life elements can be replaced without disturbing the structure. The building becomes a material bank &mdash; its parts documented, recoverable, and ready for a second life.</p>
+      </div>
+
+      <figure class="cs-figure">
+        <img src="assets/urban_groundworks_3.webp" alt="Urban Groundworks structural joint detail" loading="lazy">
+        <figcaption>Beam-to-post junction detailed for reversible, bolted assembly</figcaption>
+      </figure>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>04</span> Programme &amp; Outcome</div>
+        <h4>A vertical community of making, learning and living.</h4>
+        <p>The section stacks a civic ground of workshops and exhibition space beneath shared terraces and residential units above. Making, learning and living are deliberately interwoven, giving residents a stake in the material life of their own building and turning circularity from a technical strategy into a social one.</p>
+      </div>
+
+      <div class="cs-foot">
+        <span class="cs-meta-label">Urban Groundworks · MArch Thesis 2026</span>
+        <button class="btn-brutal" onclick="closeDrawer()">Close<i data-lucide="x"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: ELEPHANT BUILDING -->
+  <div class="project-drawer" id="drawer-elephant-building">
+    <button class="drawer-close-btn" onclick="closeDrawer()" aria-label="Close details">
+      <i data-lucide="x"></i>
+    </button>
+
+    <div class="cs-hero">
+      <img src="assets/elephant_building_1.webp" alt="Elephant Arts Centre retrofit render" loading="lazy">
+      <div class="cs-hero-inner">
+        <div class="cs-kicker">MArch Retrofit · Coventry</div>
+        <h2 class="cs-title">Elephant Arts Centre</h2>
+      </div>
+    </div>
+
+    <div class="cs-meta-bar">
+      <div class="cs-meta-item"><span class="cs-meta-label">Type</span><span class="cs-meta-val">Adaptive reuse</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Location</span><span class="cs-meta-val">Coventry, UK</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Existing</span><span class="cs-meta-val">Former Elephant Building</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Programme</span><span class="cs-meta-val">Theatre, studios, gallery, café</span></div>
+    </div>
+
+    <div class="cs-body">
+      <p class="cs-lead">A landmark left empty for years, given back to the city as a place to make and gather.</p>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>01</span> The Site</div>
+        <h4>Reactivating an abandoned landmark.</h4>
+        <p>Coventry&rsquo;s former Elephant Building had stood underused and closed off &mdash; a substantial, well-located structure disconnected from the cultural life around it. Rather than demolish and rebuild, the project asks what the city gains by keeping and transforming what already exists, retaining embodied carbon and civic memory in a single move.</p>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>02</span> Concept</div>
+        <h4>Creativity as a catalyst for regeneration.</h4>
+        <p>The proposal draws on Coventry&rsquo;s long history of reinvention &mdash; from its industrial legacy and post-war reconstruction to its turn as UK City of Culture &mdash; and reframes the building as a mixed-use arts and cultural centre: exhibitions, performances, workshops, studios and community space under one adapted roof.</p>
+      </div>
+
+      <figure class="cs-figure">
+        <img src="assets/elephant_building_2.webp" alt="Elephant Arts Centre floor plans" loading="lazy">
+        <figcaption>Cultural programme distributed across the retained floor plates</figcaption>
+      </figure>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>03</span> Public Ground</div>
+        <h4>A ground floor that belongs to everyone.</h4>
+        <p>The lower level is opened up as a vibrant public hub &mdash; an outdoor performance space, rotating exhibitions, retail, a café and generous seating draw people in and keep the building active beyond event hours. Circulation is arranged so the public can move freely through the making spaces above.</p>
+      </div>
+
+      <blockquote class="cs-pullquote">Keeping the structure keeps the carbon, the memory and the story of the place.</blockquote>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>04</span> Environment &amp; Fabric</div>
+        <h4>Detailed for daylight and climate.</h4>
+        <p>The design responds to local microclimate with south-facing event spaces and ventilation skylights, while the tired zinc cladding is replaced with modern structural glazing to bring daylight deep into the plan. Mullion anchors and insulation upgrades were detailed to marry new performance requirements to the existing frame.</p>
+      </div>
+
+      <figure class="cs-figure">
+        <img src="assets/elephant_building_3.webp" alt="Elephant Arts Centre structural glazing detail" loading="lazy">
+        <figcaption>Structural glazing detail — mullion anchorage and insulation upgrade to the retained shell</figcaption>
+      </figure>
+
+      <div class="cs-foot">
+        <span class="cs-meta-label">Elephant Arts Centre · MArch Retrofit</span>
+        <button class="btn-brutal" onclick="closeDrawer()">Close<i data-lucide="x"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: SHIVAJINAGAR -->
+  <div class="project-drawer" id="drawer-shivajinagar">
+    <button class="drawer-close-btn" onclick="closeDrawer()" aria-label="Close details">
+      <i data-lucide="x"></i>
+    </button>
+
+    <div class="cs-hero">
+      <img src="assets/shivajinagar_1.webp" alt="Shivajinagar Transit Hub render" loading="lazy">
+      <div class="cs-hero-inner">
+        <div class="cs-kicker">BArch Thesis · Bengaluru</div>
+        <h2 class="cs-title">Shivajinagar Transit Hub</h2>
+      </div>
+    </div>
+
+    <div class="cs-meta-bar">
+      <div class="cs-meta-item"><span class="cs-meta-label">Type</span><span class="cs-meta-val">BArch Thesis</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Location</span><span class="cs-meta-val">Bengaluru, India</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Scale</span><span class="cs-meta-val">Multi-modal terminal</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Focus</span><span class="cs-meta-val">Congestion &amp; circulation</span></div>
+    </div>
+
+    <div class="cs-body">
+      <p class="cs-lead">A historic terminal, re-planned to move a city that has outgrown it.</p>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>01</span> The Problem</div>
+        <h4>A vital hub at breaking point.</h4>
+        <p>Shivajinagar is one of Bengaluru&rsquo;s key transport nodes, but its facilities no longer match the city&rsquo;s growth. Buses, private vehicles and pedestrians compete for the same ground, producing chronic congestion and a difficult, unsafe experience for the commuters who depend on it daily.</p>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>02</span> Strategy</div>
+        <h4>Separate the flows, free the pedestrian.</h4>
+        <p>The redesign untangles the site through a system of non-intersecting vehicular routes, so buses and private traffic never cross. That released ground is given back to people: generous pedestrian plazas at grade, with skywalks linking commercial blocks directly to the waiting terminals above the traffic.</p>
+      </div>
+
+      <blockquote class="cs-pullquote">Circulation is the architecture &mdash; who moves where, and who never has to cross paths.</blockquote>
+
+      <figure class="cs-figure">
+        <img src="assets/shivajinagar_2.webp" alt="Shivajinagar master plan and circulation drawings" loading="lazy">
+        <figcaption>Master plan and vertical circulation — separated routing axes and pedestrian skywalk network</figcaption>
+      </figure>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>03</span> Outcome</div>
+        <h4>A multi-modal terminal built around amenity.</h4>
+        <p>The proposal integrates multiple transport modes into a single legible hub while layering in the public amenities a station of this scale should offer &mdash; retail, waiting and shaded gathering space. The result is a terminal that relieves congestion and treats transit as civic infrastructure, not just throughput.</p>
+      </div>
+
+      <div class="cs-foot">
+        <span class="cs-meta-label">Shivajinagar Transit Hub · BArch</span>
+        <button class="btn-brutal" onclick="closeDrawer()">Close<i data-lucide="x"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: SOLE STUDIO -->
+  <div class="project-drawer" id="drawer-sole-studio">
+    <button class="drawer-close-btn" onclick="closeDrawer()" aria-label="Close details">
+      <i data-lucide="x"></i>
+    </button>
+
+    <div class="cs-hero">
+      <img src="assets/sole_studio_1.webp" alt="Sole Studio retail interior render" loading="lazy">
+      <div class="cs-hero-inner">
+        <div class="cs-kicker">Interior · Hyderabad</div>
+        <h2 class="cs-title">Sole Studio</h2>
+      </div>
+    </div>
+
+    <div class="cs-meta-bar">
+      <div class="cs-meta-item"><span class="cs-meta-label">Type</span><span class="cs-meta-val">Retail interior</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Location</span><span class="cs-meta-val">Hyderabad, India</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Sector</span><span class="cs-meta-val">Footwear &amp; merchandise</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Language</span><span class="cs-meta-val">Sculptural concrete, cove light</span></div>
+    </div>
+
+    <div class="cs-body">
+      <p class="cs-lead">A shop designed as a single, continuous journey past the product.</p>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>01</span> Brief</div>
+        <h4>Retail as experience, not shelving.</h4>
+        <p>Sole Studio is a contemporary shoe and merchandise store where the interior itself carries the brand. The brief was to fuse retail, identity and customer experience into one cohesive environment &mdash; a space that feels like a gallery for the product rather than a conventional showroom.</p>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>02</span> Approach</div>
+        <h4>Sculptural mass, curated light.</h4>
+        <p>Display is handled by sculptural concrete forms set against contrasting raw materials, with carefully placed cove lighting doing the work of drawing the eye. The palette is deliberately restrained so the products &mdash; not the fit-out &mdash; remain the brightest thing in the room.</p>
+      </div>
+
+      <blockquote class="cs-pullquote">The plan choreographs the customer &mdash; one uninterrupted path, every product met in turn.</blockquote>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>03</span> Spatial Sequencing</div>
+        <h4>An intuitive, uninterrupted flow.</h4>
+        <p>The layout is organised as a continuous route through the display pathways, so movement feels effortless and nothing is missed. Spatial fluidity replaces signage: the geometry itself guides customers from entry to counter without a single dead end.</p>
+      </div>
+
+      <figure class="cs-figure">
+        <img src="assets/sole_studio_2.webp" alt="Sole Studio retail floor plans and sections" loading="lazy">
+        <figcaption>Retail floor plan and sections — display islands and the circulation loop</figcaption>
+      </figure>
+
+      <div class="cs-foot">
+        <span class="cs-meta-label">Sole Studio · Interior</span>
+        <button class="btn-brutal" onclick="closeDrawer()">Close<i data-lucide="x"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: PROFESSIONAL EXPERIENCE -->
+  <div class="project-drawer" id="drawer-professional-experience">
+    <button class="drawer-close-btn" onclick="closeDrawer()" aria-label="Close details">
+      <i data-lucide="x"></i>
+    </button>
+
+    <div class="cs-hero">
+      <img src="assets/professional_1.webp" alt="Professional shop drawings at SRA Associates" loading="lazy">
+      <div class="cs-hero-inner">
+        <div class="cs-kicker">Practice · SRA Associates</div>
+        <h2 class="cs-title">Documentation &amp; Detailing</h2>
+      </div>
+    </div>
+
+    <div class="cs-meta-bar">
+      <div class="cs-meta-item"><span class="cs-meta-label">Office</span><span class="cs-meta-val">Samar Ramachandra Associates</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Location</span><span class="cs-meta-val">Hyderabad, India</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Years</span><span class="cs-meta-val">2023 – 2024</span></div>
+      <div class="cs-meta-item"><span class="cs-meta-label">Role</span><span class="cs-meta-val">Intern &amp; freelance assistant</span></div>
+    </div>
+
+    <div class="cs-body">
+      <p class="cs-lead">Where the ideas meet the millimetre &mdash; turning design intent into drawings a contractor can build from.</p>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>01</span> The Role</div>
+        <h4>Working alongside the principals.</h4>
+        <p>At SRA I worked directly with principal consultants across residential and mixed-use projects, producing construction document packages, detailed material specifications, and drawings for client review. This was the counterpart to studio work &mdash; the discipline of coordination, tolerance and buildability.</p>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-section-label"><span>02</span> Selected Work</div>
+        <h4>Three projects, three scales of detail.</h4>
+        <ul class="cs-list">
+          <li><strong>Farmhouse, Kurnool</strong> — site master planning, plinth layouts and masonry brick-marking drawings coordinating the build from ground up.</li>
+          <li><strong>Bhutada Residence</strong> — custom structural framing details and elevation shop drawings for a fabricated duplex window assembly.</li>
+          <li><strong>Rathi Residence</strong> — lounge and bathroom layout profiles, stone cladding elevations, and tile slope / falls details.</li>
+        </ul>
+      </div>
+
+      <figure class="cs-figure">
+        <img src="assets/professional_1.webp" alt="Duplex window fabrication shop drawing" loading="lazy">
+        <figcaption>Bhutada Residence — MS framing shop drawing for a fabricated duplex window</figcaption>
+      </figure>
+
+      <figure class="cs-figure">
+        <img src="assets/professional_2.webp" alt="Rathi Residence tiling and levels plan" loading="lazy">
+        <figcaption>Rathi Residence — tile layout, levels and slope detailing</figcaption>
+      </figure>
+
+      <div class="cs-foot">
+        <span class="cs-meta-label">SRA Associates · 2023–2024</span>
+        <button class="btn-brutal" onclick="closeDrawer()">Close<i data-lucide="x"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SCRIPT LOGIC -->
+  <script>
+    // --- ACCESSIBILITY: REDUCED MOTION CHECK ---
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // --- SYSTEM & 3-WAY THEME CYCLING (LIGHT -> DARK -> BLUEPRINT) ---
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeIconLight = document.getElementById('theme-icon-light');
+    const themeIconDark = document.getElementById('theme-icon-dark');
+    const themeIconBlueprint = document.getElementById('theme-icon-blueprint');
+    
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      
+      // Toggle layout indicators
+      themeIconLight.style.display = 'none';
+      themeIconDark.style.display = 'none';
+      themeIconBlueprint.style.display = 'none';
+      
+      if (theme === 'light') {
+        themeIconLight.style.display = 'block';
+      } else if (theme === 'dark') {
+        themeIconDark.style.display = 'block';
+      } else if (theme === 'blueprint') {
+        themeIconBlueprint.style.display = 'block';
+      }
+    }
+
+    // Init Theme Setup
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
+    if (savedTheme) {
+      setTheme(savedTheme);
+    } else {
+      setTheme(systemPrefersDark ? 'dark' : 'light');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      let nextTheme = 'light';
+      
+      if (currentTheme === 'light') {
+        nextTheme = 'dark';
+      } else if (currentTheme === 'dark') {
+        nextTheme = 'blueprint';
+      } else if (currentTheme === 'blueprint') {
+        nextTheme = 'light';
+      }
+      
+      setTheme(nextTheme);
+    });
+
+    // --- MOBILE DRAWER MENU ---
+    const mobileToggle = document.getElementById('mobile-toggle');
+    const menuIcon = document.getElementById('menu-icon');
+    const closeIcon = document.getElementById('close-icon');
+    const mobileDrawer = document.getElementById('mobile-drawer');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    mobileToggle.addEventListener('click', () => {
+      const isOpen = mobileDrawer.classList.toggle('open');
+      if (isOpen) {
+        menuIcon.style.display = 'none';
+        closeIcon.style.display = 'block';
+      } else {
+        menuIcon.style.display = 'block';
+        closeIcon.style.display = 'none';
+      }
+    });
+
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileDrawer.classList.remove('open');
+        menuIcon.style.display = 'block';
+        closeIcon.style.display = 'none';
+      });
+    });
+
+    // --- PORTFOLIO DETAIL SHOWCASE DRAWERS ---
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    
+    function openDrawer(projectId) {
+      const drawer = document.getElementById('drawer-' + projectId);
+      if (!drawer) return;
+
+      drawer.classList.add('open');
+      modalBackdrop.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      drawer.scrollTop = 0;
+
+      // Push state to browser history
+      if (window.location.hash !== '#project-' + projectId) {
+        history.pushState({ drawerOpen: true, projectId: projectId }, '', '#project-' + projectId);
+      }
+
+      if (!prefersReducedMotion) {
+        const heroImg = drawer.querySelector('.cs-hero img');
+        const heroText = drawer.querySelectorAll('.cs-kicker, .cs-title');
+        const metaItems = drawer.querySelectorAll('.cs-meta-item');
+        const bodyBlocks = drawer.querySelectorAll('.cs-body > *');
+
+        const targets = [heroImg, ...heroText, ...metaItems, ...bodyBlocks].filter(Boolean);
+        gsap.killTweensOf(targets);
+
+        gsap.fromTo(heroImg, { scale: 1.08 }, { scale: 1, duration: 1.4, ease: "power3.out" });
+        gsap.fromTo(heroText, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: "power3.out", delay: 0.15 });
+        gsap.fromTo(metaItems, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.05, ease: "power3.out", delay: 0.3 });
+        gsap.fromTo(bodyBlocks, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: "power3.out", delay: 0.35 });
+      }
+    }
+
+    function closeDrawer(isPopState = false) {
+      document.querySelectorAll('.project-drawer.open').forEach(drawer => {
+        drawer.classList.remove('open');
+        if (!prefersReducedMotion) {
+          const targets = drawer.querySelectorAll('.cs-hero img, .cs-kicker, .cs-title, .cs-meta-item, .cs-body > *');
+          gsap.killTweensOf(targets);
+          gsap.set(targets, { clearProps: "all" });
+        }
+      });
+      modalBackdrop.classList.remove('active');
+      document.body.style.overflow = '';
+
+      // Sync window history backstate
+      if (!isPopState && window.location.hash.startsWith('#project-')) {
+        history.back();
+      }
+    }
+
+    // Connect popstate browser back button navigation and key ESC listeners
+    window.addEventListener('popstate', (event) => {
+      closeDrawer(true);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+      }
+    });
+
+    // --- GSAP ANIMATION SEQUENCING ---
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      // Hydrate Lucide icons
+      lucide.createIcons();
+
+      if (prefersReducedMotion) {
+        document.getElementById('blueprint-loader').style.display = 'none';
+        gsap.set('#hero-sub, #hero-ctrl', { opacity: 1, y: 0 });
+        const allReveal = document.querySelectorAll('.reveal-item');
+        allReveal.forEach(item => gsap.set(item, { opacity: 1, y: 0 }));
+        return;
+      }
+
+      // 1. Loader Animation (Blueprint collapse on page load)
+      const loader = document.getElementById('blueprint-loader');
+      const linesH = document.querySelectorAll('.loader-line-h');
+      const linesV = document.querySelectorAll('.loader-line-v');
+
+      const tlLoader = gsap.timeline({
+        onComplete: () => {
+          loader.style.display = 'none';
+          triggerHeroAnimations();
+        }
+      });
+
+      tlLoader.to(linesH, {
+        scaleX: 0,
+        duration: 1.0,
+        stagger: 0.1,
+        ease: "power3.inOut"
+      }, 0);
+
+      tlLoader.to(linesV, {
+        scaleY: 0,
+        duration: 1.0,
+        stagger: 0.1,
+        ease: "power3.inOut"
+      }, 0);
+
+      tlLoader.to(loader, {
+        opacity: 0,
+        duration: 0.4,
+        ease: "power2.out"
+      }, "-=0.3");
+
+      // 2. Hero entrance sequencing
+      function triggerHeroAnimations() {
+        const tl = gsap.timeline();
+
+        // BG image reveal
+        tl.to('#hero-bg-img', {
+          opacity: 1,
+          scale: 1,
+          duration: 1.6,
+          ease: "power3.out"
+        }, 0);
+
+        // Top amber rule draws in
+        tl.to('#hero-accent-bar', {
+          scaleX: 1,
+          duration: 1.2,
+          ease: "power3.inOut"
+        }, 0.2);
+
+        // Vertical ruled line fills in
+        tl.to('#hero-ruled-line::before', {
+          height: '100%',
+          duration: 1.4,
+          ease: "power3.out"
+        }, 0.3);
+
+        // Meta badges slide in
+        tl.to('#hero-meta', {
+          opacity: 1,
+          x: 0,
+          duration: 0.9,
+          ease: "power3.out"
+        }, 0.4);
+
+        // Eyebrow
+        tl.to('#hero-eyebrow', {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          ease: "power3.out"
+        }, 0.55);
+
+        // Letter-by-letter name reveal
+        const heroName = document.getElementById('hero-name');
+        const textContent = heroName.textContent;
+        heroName.innerHTML = '';
+        const words = textContent.split(' ');
+        words.forEach((word, wordIdx) => {
+          const wordSpan = document.createElement('span');
+          wordSpan.classList.add('word');
+          for (let i = 0; i < word.length; i++) {
+            const letterSpan = document.createElement('span');
+            letterSpan.classList.add('letter');
+            letterSpan.textContent = word[i];
+            wordSpan.appendChild(letterSpan);
+          }
+          heroName.appendChild(wordSpan);
+          if (wordIdx < words.length - 1) {
+            heroName.appendChild(document.createTextNode(' '));
+          }
+        });
+
+        tl.to('#hero-name .letter', {
+          clipPath: "inset(0% 0 0 0)",
+          y: 0,
+          duration: 1.2,
+          stagger: 0.028,
+          ease: "power4.out"
+        }, 0.65);
+
+        // Subtitle row
+        tl.to('#hero-sub', {
+          opacity: 1,
+          y: 0,
+          duration: 0.75,
+          ease: "power3.out"
+        }, 1.15);
+
+        // CTA buttons
+        tl.to('#hero-ctrl', {
+          opacity: 1,
+          y: 0,
+          duration: 0.75,
+          ease: "power3.out"
+        }, 1.3);
+
+        // Bottom stats bar
+        tl.to('#hero-bottom', {
+          opacity: 1,
+          duration: 0.8,
+          ease: "power3.out"
+        }, 1.45);
+      }
+
+      // Initialize ScrollTrigger
+      gsap.registerPlugin(ScrollTrigger);
+
+      // 3. Section Transitions (Scroll Trigger reveals)
+      const sections = document.querySelectorAll('section');
+      sections.forEach(sec => {
+        const revealItems = sec.querySelectorAll('.reveal-item');
+        if (revealItems.length > 0) {
+          gsap.from(revealItems, {
+            scrollTrigger: {
+              trigger: sec,
+              start: "top 80%",
+              toggleActions: "play none none none"
+            },
+            y: 60,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: "power3.out"
+          });
+        }
+
+        // Background Numerals Parallax scrub
+        const numeral = sec.querySelector('.bg-numeral');
+        if (numeral) {
+          gsap.to(numeral, {
+            scrollTrigger: {
+              trigger: sec,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true
+            },
+            y: -100,
+            ease: "none"
+          });
+        }
+      });
+
+      // 4. Elastic Active Underline nav indicator
+      const navLinks = document.querySelectorAll('.nav-link');
+      const indicator = document.getElementById('nav-indicator');
+
+      function updateNavIndicator(element) {
+        if (!element) return;
+        const rect = element.getBoundingClientRect();
+        const parentRect = element.parentElement.getBoundingClientRect();
+        const leftOffset = rect.left - parentRect.left;
+        
+        indicator.style.left = leftOffset + 'px';
+        indicator.style.width = rect.width + 'px';
+      }
+
+      const initialActive = document.querySelector('.nav-link.active') || navLinks[0];
+      if (initialActive) {
+        setTimeout(() => updateNavIndicator(initialActive), 400);
+      }
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          navLinks.forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          updateNavIndicator(link);
+        });
+
+        link.addEventListener('mouseenter', () => {
+          updateNavIndicator(link);
+        });
+
+        link.addEventListener('mouseleave', () => {
+          const currentActive = document.querySelector('.nav-link.active') || navLinks[0];
+          updateNavIndicator(currentActive);
+        });
+      });
+
+      // Active Section Scroll Tracking
+      sections.forEach(sec => {
+        const id = sec.getAttribute('id');
+        if (!id) return;
+        
+        ScrollTrigger.create({
+          trigger: sec,
+          start: "top 40%",
+          end: "bottom 40%",
+          onEnter: () => activateLink(id),
+          onEnterBack: () => activateLink(id)
+        });
+      });
+
+      function activateLink(id) {
+        const link = document.querySelector(`.nav-link[href="#${id}"]`);
+        if (link) {
+          navLinks.forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          updateNavIndicator(link);
+        }
+      }
+
+      // 5. Software proficiency meters fill on scroll
+      const skillMeters = document.querySelectorAll('.skill-meter');
+      skillMeters.forEach(meter => {
+        const level = parseInt(meter.getAttribute('data-level'), 10) || 0;
+        const segs = meter.querySelectorAll('.skill-seg');
+        ScrollTrigger.create({
+          trigger: meter,
+          start: "top 92%",
+          once: true,
+          onEnter: () => {
+            segs.forEach((seg, i) => {
+              gsap.to(seg, {
+                opacity: i < level ? 1 : 0.18,
+                duration: 0.4,
+                delay: i * 0.06,
+                ease: "power2.out"
+              });
+            });
+          }
+        });
+      });
+
+    });
+  </script>
+</body>
+</html>
